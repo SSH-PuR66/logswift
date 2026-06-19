@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logswift"
+version = "1.0.0"
+description = "Log pattern intelligence: clustering, burst detection, and anomaly alerting in a single Python file."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+author = [{name = "Sergio Rodriguez", email = "sergio.w.rdz@gmail.com"}]
+keywords = ["logging", "log-analysis", "security", "incident-response", "devops", "monitoring"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Logging",
+    "Topic :: System :: Monitoring",
+    "Topic :: Security",
+]
+
+[project.scripts]
+logsift = "logswift_0:main"
+
+[project.urls]
+Homepage = "https://github.com/SSH-PuR66/logswift"
+Documentation = "https://github.com/SSH-PuR66/logswift#readme"
+Repository = "https://github.com/SSH-PuR66/logswift.git"
+Issues = "https://github.com/SSH-PuR66/logswift/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
