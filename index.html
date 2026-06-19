@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogSift — Log Pattern Intelligence</title>
+    <meta name="description"
+        content="LogSift discovers log patterns, ranks by severity, and alerts on anomalies. Single file, zero dependencies.">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>LogSift</h1>
+            <p class="tagline">Log pattern intelligence in a single file</p>
+            <div class="badges">
+                <span class="badge">Python 3.8+</span>
+                <span class="badge">Zero Dependencies</span>
+                <span class="badge">MIT License</span>
+            </div>
+            <nav class="header-nav">
+                <a href="https://github.com/SSH-PuR66/logswift" target="_blank" rel="noopener">GitHub</a>
+                <a href="#quickstart">Quick Start</a>
+                <a href="#demo">Try It</a>
+            </nav>
+        </header>
+
+        <section id="what-it-does">
+            <h2>What It Does</h2>
+            <p>Application logs contain millions of lines, but those lines are really a few dozen <em>templates</em>
+                repeated with different variables. LogSift discovers those templates, ranks them by severity and
+                frequency, and alerts you when something new appears or when a known pattern suddenly spikes.</p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">Pattern Token Types</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">3x</div>
+                    <div class="stat-label">Burst Threshold</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Dependencies</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">Python File</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="demo">
+            <h2>Interactive Demo</h2>
+            <p>Paste sample log lines below and see how LogSift collapses them into patterns.</p>
+
+            <div class="demo-wrapper">
+                <div class="demo-panel">
+                    <div class="panel-label">Raw Log Input</div>
+                    <textarea id="raw-input" class="input-area" spellcheck="false"
+                        placeholder="Paste log lines here...">2024-01-15 10:23:45 ERROR [192.168.1.1] Login failed for user_id=54892
+2024-01-15 10:24:12 ERROR [10.0.0.15] Login failed for user_id=12345
+2024-01-15 10:25:33 INFO [192.168.1.1] User session started successfully
+2024-01-15 10:26:01 WARN [172.16.0.55] High memory usage: 87%
+2024-01-15 10:27:22 ERROR [192.168.1.1] Login failed for user_id=99881
+2024-01-15 10:28:05 INFO [10.0.0.20] GET /api/users 200 45ms
+2024-01-15 10:29:18 ERROR [10.0.0.15] Connection timeout to db.internal:5432
+2024-01-15 10:30:44 INFO [192.168.1.1] User logout session=abc-def-12345</textarea>
+                    <div class="button-row">
+                        <button onclick="runDemo()" class="btn btn-primary">Run LogSift</button>
+                        <button onclick="clearDemo()" class="btn btn-secondary">Clear</button>
+                    </div>
+                </div>
+
+                <div class="demo-panel">
+                    <div class="panel-label">Pattern Output</div>
+                    <pre id="output"
+                        class="output-area"><span class="placeholder-text">Click "Run LogSift" to see patterns...</span></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="tokens">
+            <h2>Pattern Tokens</h2>
+            <p>Variable values get replaced with semantic tokens:</p>
+            <div class="tokens-grid">
+                <div class="token-card"><code>&lt;TIMESTAMP&gt;</code><span>Dates and times</span></div>
+                <div class="token-card"><code>&lt;UUID&gt;</code><span>Unique identifiers</span></div>
+                <div class="token-card"><code>&lt;IP&gt;</code><span>IP addresses</span></div>
+                <div class="token-card"><code>&lt;EMAIL&gt;</code><span>Email addresses</span></div>
+                <div class="token-card"><code>&lt;URL&gt;</code><span>Web addresses</span></div>
+                <div class="token-card"><code>&lt;PATH&gt;</code><span>File paths</span></div>
+                <div class="token-card"><code>&lt;NUM&gt;</code><span>Numbers</span></div>
+                <div class="token-card"><code>&lt;STR&gt;</code><span>Quoted strings</span></div>
+                <div class="token-card"><code>&lt;HEX&gt;</code><span>Hex strings</span></div>
+                <div class="token-card"><code>&lt;MEASURE&gt;</code><span>Values with units</span></div>
+            </div>
+        </section>
+
+        <section id="quickstart">
+            <h2>Quick Start</h2>
+            <div class="code-block">
+                <pre><code># Clone the repository
+git clone https://github.com/SSH-PuR66/logswift.git
+cd logswift
+
+# Analyze a log file
+python logswift_0.py app.log
+
+# Live monitoring with anomaly detection
+python logswift_0.py /var/log/app.log --follow --errors-only
+
+# Export as JSON
+python logswift_0.py app.log --json > report.json</code></pre>
+            </div>
+        </section>
+
+        <section id="use-cases">
+            <h2>Use Cases</h2>
+            <div class="cases-grid">
+                <article class="case-card">
+                    <h3>Incident Response</h3>
+                    <p>Run <code>--follow</code> during outages. Burst detection shows which error spirals before
+                        dashboards refresh.</p>
+                </article>
+                <article class="case-card">
+                    <h3>Security Monitoring</h3>
+                    <p>Build a baseline from normal traffic. Novelty alerts flag probing, injection, or unauthorized
+                        access.</p>
+                </article>
+                <article class="case-card">
+                    <h3>Post-Mortem Analysis</h3>
+                    <p>Export logs as JSON for downstream scripts doing timeline correlation.</p>
+                </article>
+                <article class="case-card">
+                    <h3>CI/CD Quality Gates</h3>
+                    <p>Fail builds when test runs introduce unexpected error patterns.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="about">
+            <h2>About</h2>
+            <p>Built by Sergio Rodriguez, cybersecurity student at Iona University (Class of 2026). Focused on blue team
+                operations, security tooling, and making incident response faster.</p>
+            <div class="links-row">
+                <a href="https://github.com/SSH-PuR66" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://sergrdz.pages.dev" target="_blank" rel="noopener">Portfolio</a>
+                <a href="https://www.linkedin.com/in/serg-rodriguez-453551275/" target="_blank"
+                    rel="noopener">LinkedIn</a>
+                <a href="https://profile.hackthebox.com/profile/019ec20d-738b-70b4-b138-736fdb885fda" target="_blank"
+                    rel="noopener">HackTheBox</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>Open source under the MIT License.</p>
+            <p>Personal project. No company affiliation.</p>
+        </footer>
+    </div>
+    <script src="js/demo.js"></script>
+</body>
+
+</html>

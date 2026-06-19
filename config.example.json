@@ -1,0 +1,30 @@
+{
+    "_comment": "Copy to config.json and modify. Use with: python logswift_0.py app.log --config config.json",
+    "custom_masks": [
+        {
+            "pattern": "\\border_id_[A-Z0-9]+\\b",
+            "token": "<ORDER_ID>",
+            "_example": "order_id_ABC123 becomes <ORDER_ID>"
+        },
+        {
+            "pattern": "\\btrace_id-[a-f0-9]{32}\\b",
+            "token": "<TRACE_ID>"
+        },
+        {
+            "pattern": "\\b[A-Z]{3,}-\\d{5}\\b",
+            "token": "<ERROR_CODE>"
+        }
+    ],
+    "burst_threshold": 3.0,
+    "_burst_note": "How many times above normal rate triggers a burst alert",
+    "burst_min_samples": 30,
+    "_samples_note": "Minimum samples needed before burst detection activates",
+    "window_size_seconds": 60,
+    "_window_note": "Sliding window size for baseline rate calculation",
+    "burst_window_seconds": 10,
+    "_burst_window_note": "Recent window size for burst comparison",
+    "default_top": 25,
+    "_top_note": "Default number of patterns displayed",
+    "max_template_length": 400,
+    "_length_note": "Maximum template string length before truncation"
+}
