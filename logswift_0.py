@@ -69,8 +69,8 @@ DEFAULT_CONFIG = {
 MASKS: List[Tuple[re.Pattern[str], str]] = [
     (
         re.compile(
-            r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}"
-            r"(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?\b"
+            r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}:\d{2}"
+            r"(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?\b"
         ),
         "<TIMESTAMP>",
     ),
@@ -88,10 +88,14 @@ MASKS: List[Tuple[re.Pattern[str], str]] = [
     (re.compile(r"(?<![\w/])(?:/[\w.\-]+){2,}"), "<PATH>"),
     (re.compile(r"\b[0-9a-fA-F]{12,}\b"), "<HEX>"),
     (
-        re.compile(r"\b\d+(?:\.\d+)?(?:ms|s|us|µs|kb|mb|gb|KB|MB|GB|%)\b"),
+        # (?!\w) instead of \b: '%' is not a word char, so '87%' at end of
+        # line has no word boundary after it and \b would fail to match.
+        re.compile(r"\b\d+(?:\.\d+)?(?:ms|s|us|µs|kb|mb|gb|KB|MB|GB|%)(?!\w)"),
         "<MEASURE>",
     ),
-    (re.compile(r"\b\d+\b"), "<NUM>"),
+    # Mask numbers only after punctuation (id=54892, Status: 200) so that
+    # naturally-distinct messages ("event 5" vs "event 6") stay distinct.
+    (re.compile(r"(?P<pre>[:=#\[(,]\s*)\d+(?:\.\d+)?\b"), r"\g<pre><NUM>"),
     (re.compile(r'"[^"]*"'), "<STR>"),
 ]
 
@@ -245,9 +249,13 @@ class Sifter:
         )
 
         if older >= DEFAULT_CONFIG["burst_min_samples"]:
-            avg_per_window = older / (
-                DEFAULT_CONFIG["window_size_seconds"] / DEFAULT_CONFIG["burst_window_seconds"]
-            )
+            # Baseline rate must exclude the burst window itself, otherwise a
+            # genuine spike inflates its own average and masks the burst.
+            baseline_count = older - recent
+            baseline_windows = (
+                DEFAULT_CONFIG["window_size_seconds"] - DEFAULT_CONFIG["burst_window_seconds"]
+            ) / DEFAULT_CONFIG["burst_window_seconds"]
+            avg_per_window = baseline_count / baseline_windows if baseline_windows > 0 else 0.0
             if avg_per_window > 0 and recent / avg_per_window >= DEFAULT_CONFIG["burst_threshold"]:
                 burst = recent / avg_per_window
 
