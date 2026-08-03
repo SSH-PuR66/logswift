@@ -7,14 +7,17 @@ Run: pytest test_logsift.py -v
 import json
 import math
 import os
+import sys
 import tempfile
-import time
 
 import pytest
 
+# Ensure local imports work regardless of how pytest discovers the file
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from logswift_0 import (
-    Cluster,
     DEFAULT_CONFIG,
+    MASKS,
     Sifter,
     SEVERITY_RANK,
     detect_level,
@@ -25,11 +28,6 @@ from logswift_0 import (
     to_json,
     to_markdown,
 )
-
-
-# ══════════════════════════════════════════════════════════════════════════
-# TEMPLATIZE TESTS
-# ══════════════════════════════════════════════════════════════════════════
 
 
 class TestTemplatizeTimestamps:
@@ -126,13 +124,11 @@ class TestTemplatizeCombined:
         assert templatize("   \t\n  ") == ""
 
 
-# ══════════════════════════════════════════════════════════════════════════
-# DETECT_LEVEL TESTS
-# ══════════════════════════════════════════════════════════════════════════
-
-
 class TestDetectLevel:
-    @pytest.mark.parametrize("level", ["ERROR", "FATAL", "CRITICAL", "PANIC", "WARN", "WARNING", "INFO", "DEBUG", "TRACE"])
+    @pytest.mark.parametrize("level", [
+        "ERROR", "FATAL", "CRITICAL", "PANIC",
+        "WARN", "WARNING", "INFO", "DEBUG", "TRACE"
+    ])
     def test_detects_level(self, level):
         assert detect_level(f"{level} message").upper() == level.upper()
 
@@ -142,11 +138,6 @@ class TestDetectLevel:
     def test_case_insensitive(self):
         assert detect_level("error something") == "ERROR"
         assert detect_level("Info test") == "INFO"
-
-
-# ══════════════════════════════════════════════════════════════════════════
-# SIFTER BASIC TESTS
-# ══════════════════════════════════════════════════════════════════════════
 
 
 class TestSifterBasic:
@@ -194,11 +185,6 @@ class TestSifterBasic:
         assert c.last_seen == 2000.0
 
 
-# ══════════════════════════════════════════════════════════════════════════
-# NOVELTY DETECTION TESTS
-# ══════════════════════════════════════════════════════════════════════════
-
-
 class TestNoveltyDetection:
     def test_new_pattern_is_novel(self):
         s = Sifter(baseline_templates=["<TIMESTAMP> ERROR known error"])
@@ -216,11 +202,6 @@ class TestNoveltyDetection:
         assert n1 is True
         _, n2, _ = s.ingest("ERROR pattern", 1001.0)
         assert n2 is False
-
-
-# ══════════════════════════════════════════════════════════════════════════
-# RANKING TESTS
-# ══════════════════════════════════════════════════════════════════════════
 
 
 class TestRanking:
@@ -263,19 +244,12 @@ class TestRanking:
         assert len(s.ranked()[:10]) == 10
 
 
-# ══════════════════════════════════════════════════════════════════════════
-# BURST DETECTION TESTS
-# ══════════════════════════════════════════════════════════════════════════
-
-
 class TestBurstDetection:
     def test_burst_on_spike(self):
         s = Sifter()
         base = 1000.0
-        # Steady baseline: 1/sec for 35 sec
         for i in range(35):
             s.ingest("ERROR timeout", base + i)
-        # Spike: 15 in 1 second
         for i in range(15):
             _, _, burst = s.ingest("ERROR timeout", base + 35 + i * 0.05)
         _, _, final = s.ingest("ERROR timeout", base + 36.0)
@@ -294,11 +268,6 @@ class TestBurstDetection:
         for i in range(20):
             _, _, b = s.ingest("ERROR sparse", 1010.0 + i * 0.01)
         assert isinstance(b, float)
-
-
-# ══════════════════════════════════════════════════════════════════════════
-# OUTPUT FORMAT TESTS
-# ══════════════════════════════════════════════════════════════════════════
 
 
 class TestJsonOutput:
@@ -353,11 +322,6 @@ class TestMarkdownOutput:
         assert "100x" in to_markdown(s)
 
 
-# ══════════════════════════════════════════════════════════════════════════
-# BASELINE LOADING TESTS
-# ══════════════════════════════════════════════════════════════════════════
-
-
 class TestLoadBaseline:
     def test_loads_list(self):
         with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
@@ -404,23 +368,18 @@ class TestLoadBaseline:
             os.unlink(path)
 
 
-# ══════════════════════════════════════════════════════════════════════════
-# CONFIG LOADING TESTS
-# ══════════════════════════════════════════════════════════════════════════
-
-
 class TestLoadConfig:
     def test_adds_custom_masks(self):
-        from logswift_0 import MASKS
         original_count = len(MASKS)
-        config = {"custom_masks": [{"pattern": r"\border_[A-Z0-9]{10}\b", "token": "<ORDER_ID>"}]}
+        config = {
+            "custom_masks": [{"pattern": r"\border_[A-Z0-9]{10}\b", "token": "<ORDER_ID>"}]
+        }
         with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
             json.dump(config, f)
             path = f.name
         try:
             load_config(path)
             assert len(MASKS) == original_count + 1
-            # Cleanup: remove added mask for other tests
             MASKS.pop(0)
         finally:
             os.unlink(path)
@@ -441,11 +400,6 @@ class TestLoadConfig:
     def test_none_path_does_nothing(self):
         load_config(None)
         assert True
-
-
-# ══════════════════════════════════════════════════════════════════════════
-# EDGE CASE TESTS
-# ══════════════════════════════════════════════════════════════════════════
 
 
 class TestEdgeCases:
