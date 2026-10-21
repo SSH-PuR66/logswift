@@ -1,3 +1,17 @@
+**Created and maintained by [Sergio Rodriguez (SSH-PuR66)](https://github.com/SSH-PuR66).**
+
+**Find the new pattern inside the familiar noise.** LogSwift / LogSift clusters repeated log shapes and exposes novelty and bursts through one Python file. Start with [the implementation](logswift_0.py), [configuration](config.example.json), and [tests](test_logswift.py).
+
+```sh
+python logswift_0.py app.log
+python -m pip install pytest
+python -m pytest test_logswift.py
+```
+
+Python 3.8+; the analyzer uses the standard library. The clustering and alert thresholds are inspectable heuristics, not proof of an incident.
+
+---
+
 LogSift
 Log pattern intelligence in a single Python file. Zero dependencies. Python 3.8+.
 
@@ -5,7 +19,8 @@ What It Does
 Application logs contain millions of lines, but those lines are really a few dozen templates repeated with different variables. LogSift discovers those templates, ranks them by importance, and in follow mode alerts you when a never-seen pattern appears or a known pattern suddenly spikes -- typically the first sign of an incident.
 
 Installation
-git clone https://github.com/SSH-PuR66/logswift.gitcd logswift
+git clone https://github.com/SSH-PuR66/logswift.git
+cd logswift
 No pip install. Uses only the Python standard library.
 
 Requirement: Python 3.8 or higher.
